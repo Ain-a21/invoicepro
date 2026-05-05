@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+  <!-- PWA -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="InvoicePro">
+  <meta name="theme-color" content="#1a2744">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>InvoicePro v6</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--navy:#1a2744;--navy2:#f4f7ff;--navy3:#e8edf8;--accent:#2563eb;--accentlt:#dbeafe;--green:#16a34a;--amber:#d97706;--red:#dc2626;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--border2:#cbd5e1;--card:#fff;}
+body{font-family:'DM Sans',sans-serif;font-size:14px;background:#f0f4ff;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:700px;width:100%;max-width:1100px;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.08);}
+.sidebar{background:var(--navy);display:flex;flex-direction:column;}
+.sb-top{padding:1.5rem 1.25rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.sb-icon svg{width:18px;height:18px;fill:#fff;}
+.sb-name{font-size:15px;font-weight:700;color:#fff;}
+.sb-role{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px;}
+.sb-nav{flex:1;padding:.75rem 0;}
+.nav-sec{padding:.875rem 1.25rem .375rem;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 1.25rem;cursor:pointer;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.55);border-left:2px solid transparent;transition:all .15s;}
+.nav-item:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.06);}
+.nav-item.active{color:#fff;border-left-color:#60a5fa;background:rgba(96,165,250,.12);}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;}
+.sb-bottom{padding:1.25rem;border-top:1px solid rgba(255,255,255,.08);}
+.cur-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.currency-toggle{display:flex;gap:4px;}
+.cur-btn{flex:1;padding:6px 0;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.5);border-radius:7px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.cur-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.main{background:var(--navy2);overflow-y:auto;max-height:700px;}
+.panel{display:none;padding:1.75rem;}
+.panel.active{display:block;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;}
+.page-title{font-size:20px;font-weight:700;color:var(--text);}
+.page-sub{font-size:13px;color:var(--text3);margin-top:3px;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.25rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.125rem;}
+.stat-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.stat-val{font-size:19px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace;}
+.stat-sub{font-size:11.5px;margin-top:4px;color:var(--text3);}
+.stat-sub.green{color:var(--green);}
+.stat-sub.amber{color:var(--amber);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;}
+.badge-draft{background:#f1f5f9;color:#64748b;}
+.badge-sent{background:#dbeafe;color:#1d4ed8;}
+.badge-paid{background:#dcfce7;color:#15803d;}
+.badge-late{background:#fee2e2;color:#b91c1c;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.375rem;margin-bottom:1rem;}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:1rem;}
+.frow{display:grid;gap:10px;margin-bottom:10px;}
+.frow-2{grid-template-columns:1fr 1fr;}
+.frow-3{grid-template-columns:1fr 1fr 1fr;}
+.frow-1{grid-template-columns:1fr;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:12.5px;font-weight:500;color:var(--text2);}
+input,select,textarea{width:100%;font-size:13.5px;font-family:'DM Sans',sans-serif;padding:8px 11px;border:1px solid var(--border2);border-radius:8px;background:#fff;color:var(--text);outline:none;transition:border .15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+input::placeholder{color:var(--text3);}
+textarea{resize:vertical;min-height:54px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:#fff;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif;}
+.btn:hover{background:#f8fafc;color:var(--text);}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-danger{border-color:#fca5a5;color:var(--red);}
+.btn-danger:hover{background:#fef2f2;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+.tabs{display:flex;gap:2px;background:var(--navy3);border-radius:10px;padding:3px;margin-bottom:1.25rem;}
+.tab{flex:1;text-align:center;padding:7px;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;color:var(--text3);transition:all .15s;}
+.tab.active{background:#fff;color:var(--text);}
+.group-block{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.group-header{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 14px;background:#f0f6ff;border-bottom:1px solid var(--border);}
+.group-name-input{font-size:13.5px;font-weight:700;color:var(--accent);background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;width:100%;}
+.subline{display:grid;grid-template-columns:1fr 62px 88px 78px 30px;gap:6px;align-items:center;padding:7px 14px;border-bottom:1px solid #f8fafc;}
+.subline:last-child{border-bottom:none;}
+.subline input,.subline select{font-size:12.5px;padding:5px 8px;}
+.line-tot{font-size:12.5px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;text-align:right;}
+.total-area{padding-top:1rem;border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:.875rem;}
+.tot-row{display:flex;gap:2.5rem;font-size:13.5px;color:var(--text2);}
+.tot-row span:last-child{font-family:'DM Mono',monospace;min-width:100px;text-align:right;}
+.tot-grand{font-size:17px;font-weight:700;color:var(--accent);}
+.inv-table{width:100%;border-collapse:collapse;table-layout:fixed;}
+.inv-table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;}
+.inv-table td{padding:11px 12px;border-bottom:1px solid #f8fafc;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.inv-table tr:last-child td{border-bottom:none;}
+.inv-table tr:hover td{background:#f8fafc;}
+.inv-num{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);}
+.status-select{appearance:none;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+.bank-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.375rem;margin-bottom:.875rem;}
+.bank-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.cli-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.cli-row:last-child{border-bottom:none;}
+.empty{text-align:center;padding:2rem;color:var(--text3);font-size:13.5px;}
+.chart-wrap{position:relative;height:160px;width:100%;}
+.bank-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.bank-pick-card{border:2px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;transition:all .15s;background:#fff;}
+.bank-pick-card:hover{border-color:var(--accent);background:#f8fbff;}
+.bank-pick-card.selected{border-color:var(--accent);background:#eff6ff;}
+.bpc-avatar{width:28px;height:28px;border-radius:7px;background:var(--accentlt);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px;}
+.bpc-name{font-size:13px;font-weight:700;color:var(--text);}
+.bank-pick-card.selected .bpc-name{color:var(--accent);}
+.bpc-bank{font-size:11px;color:var(--text3);margin-top:1px;}
+.bpc-iban{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--text2);margin-top:4px;}
+.bpc-check{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;float:right;}
+.bank-pick-card.selected .bpc-check{background:var(--accent);border-color:var(--accent);}
+.bpc-tick{display:none;width:8px;height:8px;}
+.bank-pick-card.selected .bpc-tick{display:block;}
+.no-bank-warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#92400e;}
+.preview-outer{background:#dde3ef;border-radius:12px;padding:1.5rem;}
+
+/* ══ APERÇU PDF — fidèle à l'original ══ */
+.pv{background:#fff;color:#111;font-family:'DM Sans',Arial,sans-serif;padding:2.5rem 2.75rem;line-height:1.7;border-radius:4px;}
+.pv-head{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.pv-myname{font-size:14px;font-weight:800;color:#111;}
+.pv-mysub{font-style:italic;font-size:11.5px;color:#444;margin-bottom:4px;}
+.pv-myinfo{font-size:11px;color:#555;line-height:1.8;}
+.pv-right{text-align:right;}
+.pv-inv-title{font-size:26px;font-weight:800;color:#111;letter-spacing:-.01em;}
+.pv-inv-date{font-size:11.5px;color:#555;margin-top:3px;}
+.pv-client-label{font-size:11.5px;font-weight:700;color:#111;margin-top:1rem;margin-bottom:2px;}
+.pv-client-name{font-size:14px;font-weight:800;color:#111;}
+.pv-client-info{font-size:11px;color:#555;line-height:1.7;}
+.pv-type{font-size:14px;font-weight:800;color:#111;text-transform:uppercase;letter-spacing:.05em;margin:1.25rem 0 .5rem;}
+/* Tableau avec bordures bien visibles */
+.pv-table{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+.pv-table thead tr{border-top:2px solid #111;border-bottom:2px solid #111;}
+.pv-table th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:9px 12px;color:#111;text-align:center;border-right:1px solid #aaa;}
+.pv-table th:last-child{border-right:none;}
+.pv-table th.tleft{text-align:left;}
+.pv-group-row td{font-weight:800;color:#2563eb;font-size:12px;padding:8px 12px;text-align:center;background:#eff6ff;border-bottom:1px solid #ccc;}
+.pv-table td{padding:7px 12px;border-bottom:1px solid #ddd;font-size:11.5px;color:#111;text-align:center;border-right:1px solid #ddd;}
+.pv-table td:last-child{border-right:none;}
+.pv-table td.tleft{text-align:left;font-weight:600;color:#2563eb;}
+.pv-table tbody tr:last-child td{border-bottom:2px solid #111;}
+/* TOTAL — texte simple sans bloc */
+.pv-total-wrap{text-align:right;margin:1rem 0 1.5rem;}
+.pv-total-line{font-size:22px;font-weight:800;color:#111;letter-spacing:.02em;}
+.pv-total-words{font-size:10.5px;font-style:italic;color:#555;margin-top:2px;}
+/* RIB */
+.pv-bank{margin-top:1.25rem;padding-top:1rem;}
+.pv-bank-title{font-size:14px;font-weight:800;color:#111;text-decoration:underline;margin-bottom:.625rem;}
+.pv-bank-row{font-size:11.5px;color:#111;margin-bottom:3px;line-height:1.65;}
+.pv-bank-row .lbl{text-decoration:underline;}
+.pv-bank-row .val{font-weight:700;font-family:'DM Mono',monospace;}
+</style>
+
+<style>
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr !important; min-height: 100vh !important; border-radius: 0 !important; }
+  .sidebar { display: none !important; }
+  .main { max-height: 100vh !important; }
+  .panel { padding: 1rem !important; }
+  .stat-row { grid-template-columns: repeat(2,1fr) !important; }
+  .frow-3 { grid-template-columns: 1fr 1fr !important; }
+  .frow-2 { grid-template-columns: 1fr !important; }
+  .subline { grid-template-columns: 1fr 55px 75px 65px 28px !important; }
+  body { padding: 0 !important; }
+
+  /* Bottom nav for mobile */
+  .mobile-nav { display: flex !important; }
+}
+@media (min-width: 769px) {
+  .mobile-nav { display: none !important; }
+}
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #1a2744;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  z-index: 1000;
+  padding: 6px 0 10px;
+}
+.mobile-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  color: rgba(255,255,255,0.45);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s;
+  border: none;
+  background: none;
+}
+.mobile-nav-item.active { color: #60a5fa; }
+.mobile-nav-item svg { width: 20px; height: 20px; }
+@media (max-width: 768px) {
+  .main { padding-bottom: 70px !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-icon"><svg viewBox="0 0 20 20"><path d="M4 3h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zm2 4v2h8V7H6zm0 4v2h5v-2H6z"/></svg></div>
+    <div class="sb-name" id="sb-name">Mon Studio</div>
+    <div class="sb-role" id="sb-role">Monteur Vidéo</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-sec">Principal</div>
+    <div class="nav-item active" data-p="dash" onclick="goPanel(this,'dash')"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1" opacity=".4"/><rect x="1" y="9" width="6" height="6" rx="1" opacity=".4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Tableau de bord</div>
+    <div class="nav-item" data-p="new" onclick="goPanel(this,'new')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>Nouvelle facture</div>
+    <div class="nav-item" data-p="hist" onclick="goPanel(this,'hist')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>Historique</div>
+    <div class="nav-sec">Config</div>
+    <div class="nav-item" data-p="cli" onclick="goPanel(this,'cli')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/><circle cx="13" cy="4" r="2"/><path d="M12 9c1.7 0 3 1.2 3 3"/></svg>Clients</div>
+    <div class="nav-item" data-p="srv" onclick="goPanel(this,'srv')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M5 7h6M5 10h4"/></svg>Prestations</div>
+    <div class="nav-item" data-p="set" onclick="goPanel(this,'set')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/></svg>Profil & banque</div>
+  </div>
+  <div class="sb-bottom">
+    <div class="cur-label">Devise</div>
+    <div class="currency-toggle">
+      <button class="cur-btn active" onclick="setCur('EUR',this)">€</button>
+      <button class="cur-btn" onclick="setCur('USD',this)">$</button>
+      <button class="cur-btn" onclick="setCur('MGA',this)">Ar</button>
+    </div>
+  </div>
+</nav>
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="p-dash" class="panel active">
+  <div class="topbar">
+    <div><div class="page-title">Tableau de bord</div><div class="page-sub" id="dash-date"></div></div>
+    <button class="btn btn-primary btn-sm" onclick="goPanelById('new')">+ Nouvelle facture</button>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-label">Total facturé</div><div class="stat-val" id="st-total">0</div><div class="stat-sub" id="st-cnt">0 factures</div></div>
+    <div class="stat-card"><div class="stat-label">Payées</div><div class="stat-val" id="st-paid">0</div><div class="stat-sub green" id="st-paidamt">0 encaissé</div></div>
+    <div class="stat-card"><div class="stat-label">En attente</div><div class="stat-val" id="st-pend">0</div><div class="stat-sub amber" id="st-pendamt">0 à encaisser</div></div>
+    <div class="stat-card"><div class="stat-label">Clients</div><div class="stat-val" id="st-cli">0</div><div class="stat-sub">actifs</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:12px;">
+    <div class="card"><div class="card-title">Revenus 6 derniers mois</div><div class="chart-wrap"><canvas id="chart-rev"></canvas></div></div>
+    <div class="card"><div class="card-title">Statuts</div><div class="chart-wrap"><canvas id="chart-st"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">Dernières factures</div><div id="dash-recent"><div class="empty">Aucune facture.</div></div></div>
+</div>
+
+<!-- NOUVELLE FACTURE -->
+<div id="p-new" class="panel">
+  <div class="topbar">
+    <div><div class="page-title">Nouvelle facture</div><div class="page-sub">N° : <span id="auto-num" style="color:var(--accent);font-family:'DM Mono',monospace;"></span></div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="t-edit" onclick="switchTab('edit')">Édition</div>
+    <div class="tab" id="t-prev" onclick="switchTab('prev')">Aperçu</div>
+  </div>
+  <div id="tc-edit">
+    <div class="card">
+      <div class="card-title">Informations</div>
+      <div class="frow frow-3">
+        <div class="fg"><div class="fl">Client</div><select id="i-client"><option value="">— Choisir —</option></select></div>
+        <div class="fg"><div class="fl">N° facture</div><input id="i-num" placeholder="auto-généré"/></div>
+        <div class="fg"><div class="fl">Statut initial</div><select id="i-status"><option value="draft">Brouillon</option><option value="sent">Envoyée</option></select></div>
+      </div>
+      <div class="frow frow-2">
+        <div class="fg"><div class="fl">Date d'émission</div><input type="date" id="i-date"/></div>
+        <div class="fg"><div class="fl">Type de prestation</div><input id="i-type" placeholder="MONTAGE VIDÉO"/></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Compte bancaire à afficher sur la facture</div>
+      <div id="bank-picker-wrap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Groupes vidéo</div>
+      <div id="grp-container"></div>
+      <button class="btn btn-sm" onclick="addGroup()" style="margin-top:8px;">+ Ajouter un groupe</button>
+      <div class="total-area">
+        <div class="tot-row"><span>Sous-total</span><span id="i-sub">0</span></div>
+        <div class="tot-row"><span>TVA <select id="i-tva" onchange="recalc()" style="width:auto;padding:3px 8px;font-size:12px;display:inline;"><option value="0">0%</option><option value="20">20%</option></select></span><span id="i-tvaamt">0</span></div>
+        <div class="tot-row tot-grand"><span>TOTAL</span><span id="i-total">0</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Notes</div><textarea id="i-notes" placeholder="Paiement sous 30 jours..."></textarea></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="saveInvoice()">Enregistrer</button>
+      <button class="btn" onclick="switchTab('prev')">Aperçu →</button>
+    </div>
+  </div>
+  <div id="tc-prev" style="display:none;">
+    <div class="preview-outer"><div id="pv-content"></div></div>
+    <div style="display:flex;gap:10px;margin-top:1rem;">
+      <button class="btn" onclick="switchTab('edit')">← Modifier</button>
+      <button class="btn btn-primary" onclick="printInv()">Imprimer / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIQUE -->
+<div id="p-hist" class="panel">
+  <div class="topbar">
+    <div class="page-title">Historique</div>
+    <select id="filter-status" onchange="renderHist()" style="width:auto;padding:7px 12px;font-size:13px;">
+      <option value="">Tous les statuts</option><option value="draft">Brouillon</option>
+      <option value="sent">Envoyée</option><option value="paid">Payée</option><option value="late">En retard</option>
+    </select>
+  </div>
+  <div class="card" style="padding:.875rem 0 0;">
+    <table class="inv-table">
+      <thead><tr><th style="width:100px">N°</th><th>Client</th><th style="width:90px">Date</th><th style="width:110px">Montant</th><th style="width:110px">Statut</th><th style="width:70px"></th></tr></thead>
+      <tbody id="hist-body"><tr><td colspan="6" class="empty">Aucune facture.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<div id="p-cli" class="panel">
+  <div class="topbar"><div class="page-title">Clients</div></div>
+  <div class="card">
+    <div class="card-title">Ajouter un client</div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Nom / Société</div><input id="c-name" placeholder="Nom du client"/></div>
+      <div class="fg"><div class="fl">Email</div><input id="c-email" placeholder="email@client.com"/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Adresse</div><input id="c-addr" placeholder="Adresse du client"/></div>
+      <div class="fg"><div class="fl">Ville</div><input id="c-city" placeholder="Ville du client"/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">SIRET</div><input id="c-siret" placeholder="SIRET du client"/></div>
+      <div class="fg"><div class="fl">N° TVA</div><input id="c-tva2" placeholder="N° TVA du client"/></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="addClient()" style="margin-top:6px;">Ajouter</button>
+  </div>
+  <div class="card"><div class="card-title">Clients enregistrés</div><div id="cli-list"><div class="empty">Aucun client.</div></div></div>
+</div>
+
+<!-- PRESTATIONS -->
+<div id="p-srv" class="panel">
+  <div class="topbar"><div class="page-title">Prestations & tarifs</div></div>
+  <div class="card">
+    <div class="card-title">Ajouter une prestation</div>
+    <div class="frow frow-3">
+      <div class="fg"><div class="fl">Nom</div><input id="s-name" placeholder="Concept"/></div>
+      <div class="fg"><div class="fl">Prix unitaire</div><input type="number" id="s-price" placeholder="35" step="1"/></div>
+      <div class="fg"><div class="fl">Unité</div><select id="s-unit"><option>vidéo</option><option>hook</option><option>heure</option><option>minute</option><option>forfait</option><option>livraison</option></select></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="addSrv()" style="margin-top:6px;">Ajouter</button>
+  </div>
+  <div class="card"><div class="card-title">Catalogue</div><div id="srv-list"><div class="empty">Aucune prestation.</div></div></div>
+</div>
+
+<!-- PROFIL -->
+<div id="p-set" class="panel">
+  <div class="topbar"><div class="page-title">Profil & banque</div></div>
+  <div class="card">
+    <div class="card-title">Identité professionnelle</div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Nom complet</div><input id="my-name" placeholder="Votre nom complet"/></div>
+      <div class="fg"><div class="fl">Métier / Titre</div><input id="my-title" placeholder="Votre métier"/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Email</div><input id="my-email" placeholder="votre@email.com"/></div>
+      <div class="fg"><div class="fl">NIF</div><input id="my-nif" placeholder="Votre NIF"/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">STAT</div><input id="my-stat" placeholder="Votre STAT"/></div>
+      <div class="fg"><div class="fl">Adresse</div><input id="my-addr" placeholder="Votre adresse"/></div>
+    </div>
+    <div class="frow frow-1"><div class="fg"><div class="fl">Ville</div><input id="my-city" placeholder="Votre ville"/></div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem;">
+    <div style="font-size:15px;font-weight:700;color:var(--text);">Comptes bancaires</div>
+    <button class="btn btn-sm btn-primary" onclick="showAddBank()">+ Ajouter un compte</button>
+  </div>
+  <div id="banks-list"></div>
+  <div id="bank-form" class="card" style="display:none;border:2px solid var(--accentlt);">
+    <div class="card-title">Nouveau compte bancaire</div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Pseudo / Nom du compte</div><input id="b-pseudo" placeholder="ex: Wise EUR, BFV Principal..."/></div>
+      <div class="fg"><div class="fl">Banque</div><input id="b-bank" placeholder="Wise, BFV-SG, BOA..."/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">Titulaire</div><input id="b-owner" placeholder="Votre nom complet"/></div>
+      <div class="fg"><div class="fl">IBAN</div><input id="b-iban" placeholder="XX00 0000 0000 0000"/></div>
+    </div>
+    <div class="frow frow-2">
+      <div class="fg"><div class="fl">SWIFT / BIC</div><input id="b-swift" placeholder="XXXXXXXX"/></div>
+      <div class="fg"><div class="fl">Adresse bancaire</div><input id="b-addr" placeholder="Adresse de votre banque"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="btn btn-primary btn-sm" onclick="saveBank()">Enregistrer ce compte</button>
+      <button class="btn btn-sm" onclick="document.getElementById('bank-form').style.display='none'">Annuler</button>
+    </div>
+  </div>
+  <div style="margin-top:1.25rem;display:flex;align-items:center;gap:10px;">
+    <button class="btn btn-primary" onclick="saveSettings()">Enregistrer le profil</button>
+    <span id="saved-ok" style="font-size:13px;color:var(--green);display:none;">Sauvegardé ✓</span>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+let D={clients:[],services:[],invoices:[],settings:{},banks:[],groups:[],currency:'EUR'};
+let selBank=null;
+
+function load(){
+  try{const r=null;if(r)D=JSON.parse(r);}catch(e){}
+  if(!D.groups)D.groups=[];if(!D.currency)D.currency='EUR';if(!D.banks)D.banks=[];
+  refreshAll();
+}
+function save(){try{localStorage.setItem('inv-v6',JSON.stringify(D));}catch(e){}}
+
+function fmt(n,cur){
+  cur=cur||D.currency;n=Math.round(n);
+  if(cur==='MGA')return n.toLocaleString('fr-FR')+' Ar';
+  if(cur==='USD')return'$'+n.toLocaleString('en-US');
+  return n.toLocaleString('fr-FR')+' €';
+}
+function curWord(c){return c==='USD'?'DOLLARS':c==='MGA'?'ARIARY':'EUROS';}
+function fmtWords(n){
+  const a=['','UN','DEUX','TROIS','QUATRE','CINQ','SIX','SEPT','HUIT','NEUF','DIX','ONZE','DOUZE','TREIZE','QUATORZE','QUINZE','SEIZE','DIX-SEPT','DIX-HUIT','DIX-NEUF'];
+  const b=['','','VINGT','TRENTE','QUARANTE','CINQUANTE','SOIXANTE','SOIXANTE','QUATRE-VINGT','QUATRE-VINGT'];
+  n=Math.round(n);if(n===0)return'ZÉRO';
+  if(n>=1000){const m=Math.floor(n/1000),r=n%1000;return(m>1?fmtWords(m)+' ':'')+'MILLE'+(r?' '+fmtWords(r):'');}
+  if(n>=100){const h=Math.floor(n/100),r=n%100;return(h>1?a[h]+' ':'')+'CENT'+(r?' '+fmtWords(r):'');}
+  if(n>=70&&n<80)return'SOIXANTE-'+fmtWords(n-60);
+  if(n>=80&&n<100)return'QUATRE-VINGT'+(n>80?'-'+fmtWords(n-80):'');
+  if(n<20)return a[n];
+  const d=Math.floor(n/10),u=n%10;return b[d]+(u?'-'+(u===1&&d!==8?'ET-':'')+a[u]:'');
+}
+function autoInvNum(){
+  const y=new Date().getFullYear(),n=D.invoices.filter(i=>i.num&&i.num.startsWith(y+'')).length+1;
+  return y+'-'+String(n).padStart(3,'0');
+}
+function setCur(c,btn){
+  D.currency=c;save();
+  document.querySelectorAll('.cur-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  recalc();updateDash();renderHist();renderSrv();
+}
+function goPanel(el,id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');document.getElementById('p-'+id).classList.add('active');
+  if(id==='dash')updateDash();if(id==='new')initNew();if(id==='hist')renderHist();
+  if(id==='cli')renderCli();if(id==='srv')renderSrv();if(id==='set'){loadSet();renderBanks();}
+}
+function goPanelById(id){document.querySelectorAll('.nav-item').forEach(n=>{if(n.dataset.p===id)goPanel(n,id);});}
+function switchTab(t){
+  if(t==='prev'){document.getElementById('tc-edit').style.display='none';document.getElementById('tc-prev').style.display='block';document.getElementById('t-edit').classList.remove('active');document.getElementById('t-prev').classList.add('active');buildPreview();}
+  else{document.getElementById('tc-edit').style.display='block';document.getElementById('tc-prev').style.display='none';document.getElementById('t-edit').classList.add('active');document.getElementById('t-prev').classList.remove('active');}
+}
+function renderBankPicker(){
+  const wrap=document.getElementById('bank-picker-wrap');
+  if(!D.banks.length){wrap.innerHTML='<div class="no-bank-warn">⚠️ Aucun compte configuré — allez dans <strong style="margin:0 4px;">Profil & banque</strong>.</div>';selBank=null;return;}
+  if(selBank===null||selBank>=D.banks.length)selBank=0;
+  wrap.innerHTML='<div class="bank-picker">'+D.banks.map((b,i)=>`
+    <div class="bank-pick-card${i===selBank?' selected':''}" onclick="selectBank(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div class="bpc-avatar">${b.pseudo.charAt(0).toUpperCase()}</div>
+        <div class="bpc-check"><svg class="bpc-tick" viewBox="0 0 8 8"><path d="M1 4l2 2 4-4" stroke="#fff" stroke-width="1.5" fill="none"/></svg></div>
+      </div>
+      <div class="bpc-name">${b.pseudo}</div>
+      <div class="bpc-bank">${b.bank||''}</div>
+      <div class="bpc-iban">${b.iban?b.iban.substring(0,18)+'…':''}</div>
+    </div>`).join('')+'</div>';
+}
+function selectBank(i){selBank=i;renderBankPicker();}
+function addGroup(){D.groups.push({label:'GYL '+(D.groups.length+1),lines:[]});renderGroups();}
+function renderGroups(){
+  const c=document.getElementById('grp-container');c.innerHTML='';
+  D.groups.forEach((g,gi)=>{
+    const opts=D.services.map((s,si)=>`<option value="${si}">${s.name} — ${fmt(s.price)}/${s.unit}</option>`).join('');
+    const lh=g.lines.map((l,li)=>`
+      <div class="subline">
+        <select onchange="autoP(${gi},${li},this)">${D.services.length?'<option value="">—</option>'+opts:'<option>saisir →</option>'}</select>
+        <input type="number" value="${Math.round(l.qty)}" min="0" step="1" onchange="updL(${gi},${li},'qty',this.value)"/>
+        <input type="number" value="${Math.round(l.price)}" min="0" step="1" onchange="updL(${gi},${li},'price',this.value)"/>
+        <span class="line-tot">${fmt(l.qty*l.price)}</span>
+        <button class="btn btn-xs btn-danger" onclick="rmLine(${gi},${li})">✕</button>
+      </div>`).join('');
+    const d=document.createElement('div');d.className='group-block';
+    d.innerHTML=`<div class="group-header"><input class="group-name-input" value="${g.label}" onchange="D.groups[${gi}].label=this.value"/><button class="btn btn-sm" onclick="addLine(${gi})">+ ligne</button><button class="btn btn-sm btn-danger" onclick="rmGroup(${gi})">✕</button></div><div id="gl-${gi}">${lh||'<div style="padding:9px 14px;font-size:13px;color:var(--text3)">Ajoutez une ligne →</div>'}</div>`;
+    c.appendChild(d);
+    g.lines.forEach((l,li)=>{const s=document.querySelectorAll(`#gl-${gi} select`);if(s[li]&&l.si!==undefined)s[li].value=l.si;});
+  });
+  recalc();
+}
+function addLine(gi){D.groups[gi].lines.push({name:'',qty:1,price:0,si:undefined});renderGroups();}
+function rmLine(gi,li){D.groups[gi].lines.splice(li,1);renderGroups();}
+function rmGroup(gi){D.groups.splice(gi,1);renderGroups();}
+function updL(gi,li,f,v){D.groups[gi].lines[li][f]=Math.round(parseFloat(v)||0);renderGroups();}
+function autoP(gi,li,sel){const si=parseInt(sel.value);if(isNaN(si))return;const s=D.services[si];D.groups[gi].lines[li].name=s.name;D.groups[gi].lines[li].price=Math.round(s.price);D.groups[gi].lines[li].si=si;renderGroups();}
+function calcTotal(){let t=0;D.groups.forEach(g=>g.lines.forEach(l=>t+=Math.round(l.qty)*Math.round(l.price)));return t;}
+function recalc(){
+  const sub=calcTotal(),tvaR=parseInt(document.getElementById('i-tva')?.value||0),tva=Math.round(sub*tvaR/100);
+  const se=document.getElementById('i-sub'),te=document.getElementById('i-tvaamt'),tt=document.getElementById('i-total');
+  if(se)se.textContent=fmt(sub);if(te)te.textContent=fmt(tva);if(tt)tt.textContent=fmt(sub+tva);
+}
+function initNew(){
+  const sel=document.getElementById('i-client');sel.innerHTML='<option value="">— Choisir —</option>';
+  D.clients.forEach((c,i)=>sel.innerHTML+=`<option value="${i}">${c.name}</option>`);
+  const today=new Date().toISOString().split('T')[0];
+  if(!document.getElementById('i-date').value)document.getElementById('i-date').value=today;
+  const an=autoInvNum();
+  document.getElementById('auto-num').textContent=an;
+  if(!document.getElementById('i-num').value)document.getElementById('i-num').value=an;
+  if(!document.getElementById('i-type').value)document.getElementById('i-type').value='MONTAGE VIDÉO';
+  renderBankPicker();
+  if(D.groups.length===0)addGroup();else renderGroups();
+}
+function saveInvoice(){
+  const ci=document.getElementById('i-client').value;if(ci===''){alert('Choisissez un client.');return;}
+  const sub=calcTotal(),tvaR=parseInt(document.getElementById('i-tva').value)||0,tva=Math.round(sub*tvaR/100);
+  const bank=selBank!==null&&D.banks[selBank]?{...D.banks[selBank]}:null;
+  const inv={id:Date.now(),num:document.getElementById('i-num').value,date:document.getElementById('i-date').value,
+    type:document.getElementById('i-type').value,status:document.getElementById('i-status').value,
+    client:{...D.clients[ci]},groups:JSON.parse(JSON.stringify(D.groups)),
+    subtotal:sub,tvaRate:tvaR,tva,total:sub+tva,notes:document.getElementById('i-notes').value,
+    currency:D.currency,settings:{...D.settings},bank};
+  D.invoices.unshift(inv);D.groups=[];selBank=null;save();
+  alert('Facture '+inv.num+' enregistrée !');
+  ['i-num','i-notes','i-type','i-date'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-client').value='';renderGroups();updateDash();
+}
+function buildPreview(inv){
+  const me=D.settings;
+  const ci=document.getElementById('i-client').value;
+  const client=inv?inv.client:(ci?D.clients[ci]:{name:'',addr:'',city:'',siret:'',tva2:''});
+  const num=inv?inv.num:document.getElementById('i-num').value;
+  const date=inv?inv.date:document.getElementById('i-date').value;
+  const type=inv?inv.type:document.getElementById('i-type').value;
+  const notes=inv?inv.notes:document.getElementById('i-notes').value;
+  const groups=inv?inv.groups:D.groups;
+  const tvaR=inv?inv.tvaRate:parseInt(document.getElementById('i-tva').value)||0;
+  const cur=inv?inv.currency:D.currency;
+  let sub=0;groups.forEach(g=>g.lines.forEach(l=>sub+=Math.round(l.qty)*Math.round(l.price)));
+  const tva=Math.round(sub*tvaR/100),total=sub+tva;
+  const fm=n=>fmt(n,cur);
+  const dateStr=date?new Date(date+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'—';
+  const grpHTML=groups.map(g=>{
+    const lh=g.lines.map(l=>`<tr><td class="tleft">${l.name||'Prestation'}</td><td>${Math.round(l.qty)}</td><td>${fm(l.price)}</td><td>${fm(Math.round(l.qty)*Math.round(l.price))}</td></tr>`).join('');
+    return`<tr class="pv-group-row"><td colspan="4">${g.label}</td></tr>${lh}`;
+  }).join('');
+  const bank=inv?inv.bank:(selBank!==null&&D.banks[selBank]?D.banks[selBank]:null);
+  const bankHTML=bank?`<div class="pv-bank">
+    <div class="pv-bank-title">RELEVÉ D'IDENTITÉ BANCAIRE</div>
+    <div class="pv-bank-row"><span class="lbl">Nom :</span> <span class="val">${bank.owner||me.name||''}</span></div>
+    <div class="pv-bank-row"><span class="lbl">IBAN :</span> <span class="val">${bank.iban||''}</span></div>
+    <div class="pv-bank-row"><span class="lbl">SWIFT / BIC :</span> <span class="val">${bank.swift||''}</span></div>
+    ${bank.addr?`<div class="pv-bank-row"><span class="lbl">Adresse :</span> ${bank.addr}</div>`:''}
+  </div>`:'';
+  const html=`<div class="pv">
+    <div class="pv-head">
+      <div>
+        <div class="pv-myname">${me.name||'VOTRE NOM'}</div>
+        <div class="pv-mysub">${me.title||'Monteur Vidéo'}</div>
+        <div class="pv-myinfo">${me.email||''}${me.nif?'<br>NIF : '+me.nif:''}${me.stat?'<br>STAT : '+me.stat:''}${me.addr?'<br>'+me.addr:''}${me.city?'<br>'+me.city:''}</div>
+      </div>
+      <div class="pv-right">
+        <div class="pv-inv-title">FACTURE ${num||'—'}</div>
+        <div class="pv-inv-date">Le ${dateStr}</div>
+        <div class="pv-client-label">Adresse du Client</div>
+        <div class="pv-client-name">${client.name||'—'}</div>
+        <div class="pv-client-info">${client.addr||''}${client.city?'<br>'+client.city:''}${client.siret?'<br>Siret : '+client.siret:''}${client.tva2?'<br>TVA : '+client.tva2:''}</div>
+      </div>
+    </div>
+    <div class="pv-type">${type||'MONTAGE VIDÉO'}</div>
+    <table class="pv-table">
+      <thead><tr>
+        <th class="tleft" style="width:42%">Désignation</th>
+        <th>Quantité</th><th>Prix Unitaire</th><th>Total</th>
+      </tr></thead>
+      <tbody>${grpHTML}</tbody>
+    </table>
+    <div class="pv-total-wrap">
+      ${tvaR>0?`<div style="font-size:12px;color:#666;margin-bottom:5px;">Sous-total HT : ${fm(sub)} &nbsp;|&nbsp; TVA ${tvaR}% : ${fm(tva)}</div>`:''}
+      <div class="pv-total-line">TOTAL &nbsp;&nbsp;&nbsp;${fm(total)}</div>
+      <div class="pv-total-words">(${fmtWords(total)} ${curWord(cur)})</div>
+    </div>
+    ${bankHTML}
+    ${notes?`<div style="margin-top:1.25rem;font-size:11px;color:#888;border-top:1px solid #eee;padding-top:.75rem;">${notes}</div>`:''}
+  </div>`;
+  if(!inv)document.getElementById('pv-content').innerHTML=html;
+  return html;
+}
+
+const PRINT_CSS=`
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',Arial,sans-serif;padding:2.5rem 3rem;font-size:12px;color:#111;background:#fff;line-height:1.7;}
+.pv-head{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.pv-myname{font-size:14px;font-weight:800;color:#111;}
+.pv-mysub{font-style:italic;font-size:11.5px;color:#444;margin-bottom:4px;}
+.pv-myinfo{font-size:11px;color:#555;line-height:1.8;}
+.pv-right{text-align:right;}
+.pv-inv-title{font-size:26px;font-weight:800;color:#111;}
+.pv-inv-date{font-size:11.5px;color:#555;margin-top:3px;}
+.pv-client-label{font-size:11.5px;font-weight:700;color:#111;margin-top:1rem;margin-bottom:2px;}
+.pv-client-name{font-size:14px;font-weight:800;color:#111;}
+.pv-client-info{font-size:11px;color:#555;line-height:1.7;}
+.pv-type{font-size:14px;font-weight:800;color:#111;text-transform:uppercase;letter-spacing:.05em;margin:1.25rem 0 .5rem;}
+.pv-table{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+.pv-table thead tr{border-top:2px solid #111;border-bottom:2px solid #111;}
+.pv-table th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:9px 12px;color:#111;text-align:center;border-right:1px solid #aaa;}
+.pv-table th:last-child{border-right:none;}
+.pv-table th.tleft{text-align:left;}
+.pv-group-row td{font-weight:800;color:#2563eb;font-size:12px;padding:8px 12px;text-align:center;background:#eff6ff;border-bottom:1px solid #ccc;}
+.pv-table td{padding:7px 12px;border-bottom:1px solid #ddd;font-size:11.5px;color:#111;text-align:center;border-right:1px solid #ddd;}
+.pv-table td:last-child{border-right:none;}
+.pv-table td.tleft{text-align:left;font-weight:600;color:#2563eb;}
+.pv-table tbody tr:last-child td{border-bottom:2px solid #111;}
+.pv-total-wrap{text-align:right;margin:1rem 0 1.5rem;}
+.pv-total-line{font-size:22px;font-weight:800;color:#111;letter-spacing:.02em;}
+.pv-total-words{font-size:10.5px;font-style:italic;color:#555;margin-top:2px;}
+.pv-bank{margin-top:1.25rem;padding-top:1rem;}
+.pv-bank-title{font-size:14px;font-weight:800;color:#111;text-decoration:underline;margin-bottom:.625rem;}
+.pv-bank-row{font-size:11.5px;color:#111;margin-bottom:3px;line-height:1.65;}
+.pv-bank-row .lbl{text-decoration:underline;}
+.pv-bank-row .val{font-weight:700;}
+@media print{body{padding:1.5rem 2rem;}}`;
+
+function printInv(inv){
+  if(!inv)buildPreview();
+  const content=inv?buildPreview(inv):document.getElementById('pv-content').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/>
+  <!-- PWA -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="InvoicePro">
+  <meta name="theme-color" content="#1a2744">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><title>Facture</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${PRINT_CSS}</style>
+<style>
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr !important; min-height: 100vh !important; border-radius: 0 !important; }
+  .sidebar { display: none !important; }
+  .main { max-height: 100vh !important; }
+  .panel { padding: 1rem !important; }
+  .stat-row { grid-template-columns: repeat(2,1fr) !important; }
+  .frow-3 { grid-template-columns: 1fr 1fr !important; }
+  .frow-2 { grid-template-columns: 1fr !important; }
+  .subline { grid-template-columns: 1fr 55px 75px 65px 28px !important; }
+  body { padding: 0 !important; }
+
+  /* Bottom nav for mobile */
+  .mobile-nav { display: flex !important; }
+}
+@media (min-width: 769px) {
+  .mobile-nav { display: none !important; }
+}
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #1a2744;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  z-index: 1000;
+  padding: 6px 0 10px;
+}
+.mobile-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  color: rgba(255,255,255,0.45);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s;
+  border: none;
+  background: none;
+}
+.mobile-nav-item.active { color: #60a5fa; }
+.mobile-nav-item svg { width: 20px; height: 20px; }
+@media (max-width: 768px) {
+  .main { padding-bottom: 70px !important; }
+}
+</style>
+</head><body>${content}
+<div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#1a2744;color:#fff;padding:1rem 1.25rem;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:0 -2px 12px rgba(0,0,0,0.3);">
+  <div>
+    <div style="font-size:14px;font-weight:700;">Installer InvoicePro</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;">Ajouter à l'écran d'accueil</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button onclick="installPWA()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;">Installer</button>
+    <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:rgba(255,255,255,0.1);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:13px;cursor:pointer;">✕</button>
+  </div>
+</div>
+<script>
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwa-banner').style.display = 'flex';
+});
+function installPWA(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r => {
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').style.display = 'none';
+    });
+  }
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+});
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered'))
+      .catch(e => console.log('SW error', e));
+  });
+}
+</script>
+
+<nav class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-item active" data-p="dash" onclick="mobileNav(this,'dash')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1" opacity=".4"/><rect x="1" y="9" width="6" height="6" rx="1" opacity=".4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="mobile-nav-item" data-p="new" onclick="mobileNav(this,'new')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>
+    Facture
+  </button>
+  <button class="mobile-nav-item" data-p="hist" onclick="mobileNav(this,'hist')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+    Historique
+  </button>
+  <button class="mobile-nav-item" data-p="cli" onclick="mobileNav(this,'cli')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+    Clients
+  </button>
+  <button class="mobile-nav-item" data-p="set" onclick="mobileNav(this,'set')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/></svg>
+    Profil
+  </button>
+</nav>
+<script>
+function mobileNav(el, id){
+  document.querySelectorAll('.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  // also trigger desktop nav
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.dataset.p===id) goPanel(n,id); });
+}
+</script>
+</body></html>`);
+  w.document.close();setTimeout(()=>w.print(),700);
+}
+
+const ST={draft:{label:'Brouillon',cls:'badge-draft'},sent:{label:'Envoyée',cls:'badge-sent'},paid:{label:'Payée',cls:'badge-paid'},late:{label:'En retard',cls:'badge-late'}};
+function statusBadge(s){const st=ST[s]||ST.draft;return`<span class="badge ${st.cls}"><span class="badge-dot"></span>${st.label}</span>`;}
+
+let rChart=null,sChart=null;
+function updateDash(){
+  const today=new Date();
+  document.getElementById('dash-date').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const total=D.invoices.reduce((a,i)=>a+i.total,0);
+  const paid=D.invoices.filter(i=>i.status==='paid');
+  const pend=D.invoices.filter(i=>i.status==='sent'||i.status==='draft');
+  document.getElementById('st-total').textContent=fmt(total);
+  document.getElementById('st-cnt').textContent=D.invoices.length+' facture'+(D.invoices.length!==1?'s':'');
+  document.getElementById('st-paid').textContent=paid.length;
+  document.getElementById('st-paidamt').textContent=fmt(paid.reduce((a,i)=>a+i.total,0))+' encaissé';
+  document.getElementById('st-pend').textContent=pend.length;
+  document.getElementById('st-pendamt').textContent=fmt(pend.reduce((a,i)=>a+i.total,0))+' à encaisser';
+  document.getElementById('st-cli').textContent=D.clients.length;
+  const months=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  const now=new Date(),labels=[],data=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(months[d.getMonth()]);const m=d.getMonth(),y=d.getFullYear();data.push(Math.round(D.invoices.filter(inv=>{const id=new Date(inv.date);return id.getMonth()===m&&id.getFullYear()===y;}).reduce((a,inv)=>a+inv.total,0)));}
+  if(rChart)rChart.destroy();
+  rChart=new Chart(document.getElementById('chart-rev'),{type:'bar',data:{labels,datasets:[{label:'Revenus',data,backgroundColor:'#dbeafe',borderColor:'#2563eb',borderWidth:2,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#94a3b8',font:{size:11}},grid:{display:false},border:{display:false}},y:{ticks:{color:'#94a3b8',font:{size:11},callback:v=>fmt(v)},grid:{color:'#f1f5f9'},border:{display:false}}}}});
+  const counts={draft:0,sent:0,paid:0,late:0};D.invoices.forEach(i=>counts[i.status]=(counts[i.status]||0)+1);
+  if(sChart)sChart.destroy();
+  sChart=new Chart(document.getElementById('chart-st'),{type:'doughnut',data:{labels:['Brouillon','Envoyée','Payée','En retard'],datasets:[{data:[counts.draft,counts.sent,counts.paid,counts.late],backgroundColor:['#e2e8f0','#dbeafe','#dcfce7','#fee2e2'],borderColor:['#94a3b8','#2563eb','#16a34a','#dc2626'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:true,position:'right',labels:{color:'#475569',font:{size:11},boxWidth:10,padding:10}}}}});
+  const el=document.getElementById('dash-recent');
+  if(!D.invoices.length){el.innerHTML='<div class="empty">Aucune facture.</div>';return;}
+  el.innerHTML=`<table class="inv-table" style="table-layout:fixed"><thead><tr><th style="width:90px">N°</th><th>Client</th><th style="width:90px">Date</th><th style="width:100px">Total</th><th style="width:100px">Statut</th></tr></thead><tbody>${D.invoices.slice(0,5).map(i=>`<tr><td class="inv-num">${i.num}</td><td>${i.client?.name||'—'}</td><td>${i.date}</td><td style="font-family:'DM Mono',monospace;font-weight:600;">${fmt(i.total)}</td><td>${statusBadge(i.status)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderHist(){
+  const f=document.getElementById('filter-status').value;
+  const list=f?D.invoices.filter(i=>i.status===f):D.invoices;
+  const el=document.getElementById('hist-body');
+  if(!list.length){el.innerHTML='<tr><td colspan="6" class="empty">Aucune facture.</td></tr>';return;}
+  el.innerHTML=list.map(inv=>{const ri=D.invoices.indexOf(inv);const bg={draft:'#f1f5f9',sent:'#dbeafe',paid:'#dcfce7',late:'#fee2e2'}[inv.status]||'#f1f5f9';const co={draft:'#64748b',sent:'#1d4ed8',paid:'#15803d',late:'#b91c1c'}[inv.status]||'#64748b';
+    return`<tr><td class="inv-num">${inv.num}</td><td>${inv.client?.name||'—'}</td><td>${inv.date}</td><td style="font-family:'DM Mono',monospace;font-weight:600;">${fmt(inv.total)}</td>
+    <td><select class="status-select" onchange="updStatus(${ri},this)" style="background:${bg};color:${co};"><option value="draft" ${inv.status==='draft'?'selected':''}>Brouillon</option><option value="sent" ${inv.status==='sent'?'selected':''}>Envoyée</option><option value="paid" ${inv.status==='paid'?'selected':''}>Payée</option><option value="late" ${inv.status==='late'?'selected':''}>En retard</option></select></td>
+    <td style="display:flex;gap:4px;"><button class="btn btn-xs" onclick="reprInv(${ri})">🖨</button><button class="btn btn-xs btn-danger" onclick="delInv(${ri})">✕</button></td></tr>`;
+  }).join('');
+}
+function updStatus(i,sel){D.invoices[i].status=sel.value;save();renderHist();updateDash();}
+function delInv(i){if(confirm('Supprimer ?')){D.invoices.splice(i,1);save();renderHist();updateDash();}}
+function reprInv(i){printInv(D.invoices[i]);}
+function addClient(){
+  const n=document.getElementById('c-name').value.trim();if(!n){alert('Nom requis');return;}
+  D.clients.push({name:n,email:document.getElementById('c-email').value,addr:document.getElementById('c-addr').value,city:document.getElementById('c-city').value,siret:document.getElementById('c-siret').value,tva2:document.getElementById('c-tva2').value});
+  save();['c-name','c-email','c-addr','c-city','c-siret','c-tva2'].forEach(id=>document.getElementById(id).value='');renderCli();
+}
+function renderCli(){
+  const el=document.getElementById('cli-list');
+  if(!D.clients.length){el.innerHTML='<div class="empty">Aucun client.</div>';return;}
+  el.innerHTML=D.clients.map((c,i)=>`<div class="cli-row"><div><div style="font-size:14px;font-weight:600;color:var(--text);">${c.name}</div><div style="font-size:12px;color:var(--text3);">${c.email||''} ${c.city?'· '+c.city:''}</div></div><button class="btn btn-sm btn-danger" onclick="D.clients.splice(${i},1);save();renderCli()">Supprimer</button></div>`).join('');
+}
+function addSrv(){
+  const n=document.getElementById('s-name').value.trim(),p=document.getElementById('s-price').value;if(!n||!p){alert('Nom et prix requis');return;}
+  D.services.push({name:n,price:Math.round(parseFloat(p)),unit:document.getElementById('s-unit').value});save();document.getElementById('s-name').value='';document.getElementById('s-price').value='';renderSrv();
+}
+function renderSrv(){
+  const el=document.getElementById('srv-list');
+  if(!D.services.length){el.innerHTML='<div class="empty">Aucune prestation.</div>';return;}
+  el.innerHTML=D.services.map((s,i)=>`<div class="cli-row"><div><span style="font-size:14px;font-weight:600;color:var(--text);">${s.name}</span> <span style="font-size:12.5px;color:var(--text3);">— ${fmt(s.price)} / ${s.unit}</span></div><button class="btn btn-sm btn-danger" onclick="D.services.splice(${i},1);save();renderSrv()">✕</button></div>`).join('');
+}
+function showAddBank(){document.getElementById('bank-form').style.display='block';['b-pseudo','b-bank','b-owner','b-iban','b-swift','b-addr'].forEach(id=>document.getElementById(id).value='');}
+function saveBank(){
+  const pseudo=document.getElementById('b-pseudo').value.trim();if(!pseudo){alert('Le pseudo est requis');return;}
+  D.banks.push({pseudo,bank:document.getElementById('b-bank').value,owner:document.getElementById('b-owner').value,iban:document.getElementById('b-iban').value,swift:document.getElementById('b-swift').value,addr:document.getElementById('b-addr').value});
+  save();document.getElementById('bank-form').style.display='none';renderBanks();
+}
+function renderBanks(){
+  const el=document.getElementById('banks-list');
+  if(!D.banks.length){el.innerHTML='<div class="card" style="text-align:center;padding:1.5rem;color:var(--text3);">Aucun compte — ajoutez-en un.</div>';return;}
+  el.innerHTML=D.banks.map((b,i)=>`
+    <div class="bank-card">
+      <div class="bank-card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;background:var(--accentlt);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--accent);">${b.pseudo.charAt(0).toUpperCase()}</div>
+          <div><div style="font-size:14px;font-weight:700;color:var(--text);">${b.pseudo}</div><div style="font-size:12px;color:var(--text3);">${b.bank||''}</div></div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="D.banks.splice(${i},1);save();renderBanks()">Supprimer</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 1.5rem;font-size:13px;">
+        <div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:2px;">Titulaire</div><div>${b.owner||'—'}</div></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:2px;">IBAN</div><div style="font-family:'DM Mono',monospace;">${b.iban||'—'}</div></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:2px;">SWIFT</div><div style="font-family:'DM Mono',monospace;">${b.swift||'—'}</div></div>
+        ${b.addr?`<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:2px;">Adresse</div><div style="font-size:12px;">${b.addr}</div></div>`:''}
+      </div>
+    </div>`).join('');
+}
+function saveSettings(){
+  D.settings={name:document.getElementById('my-name').value,title:document.getElementById('my-title').value,email:document.getElementById('my-email').value,nif:document.getElementById('my-nif').value,stat:document.getElementById('my-stat').value,addr:document.getElementById('my-addr').value,city:document.getElementById('my-city').value};
+  document.getElementById('sb-name').textContent=D.settings.name||'Mon Studio';
+  document.getElementById('sb-role').textContent=D.settings.title||'Monteur Vidéo';
+  save();const ok=document.getElementById('saved-ok');ok.style.display='inline';setTimeout(()=>ok.style.display='none',2500);
+}
+function loadSet(){
+  const s=D.settings,m={'my-name':'name','my-title':'title','my-email':'email','my-nif':'nif','my-stat':'stat','my-addr':'addr','my-city':'city'};
+  Object.entries(m).forEach(([id,k])=>{const el=document.getElementById(id);if(el&&s[k])el.value=s[k];});
+}
+function refreshAll(){updateDash();renderCli();renderSrv();renderHist();loadSet();renderBanks();}
+load();
+</script>
+
+<div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#1a2744;color:#fff;padding:1rem 1.25rem;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:0 -2px 12px rgba(0,0,0,0.3);">
+  <div>
+    <div style="font-size:14px;font-weight:700;">Installer InvoicePro</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;">Ajouter à l'écran d'accueil</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button onclick="installPWA()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;">Installer</button>
+    <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:rgba(255,255,255,0.1);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:13px;cursor:pointer;">✕</button>
+  </div>
+</div>
+<script>
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwa-banner').style.display = 'flex';
+});
+function installPWA(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r => {
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').style.display = 'none';
+    });
+  }
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+});
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered'))
+      .catch(e => console.log('SW error', e));
+  });
+}
+</script>
+
+<nav class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-item active" data-p="dash" onclick="mobileNav(this,'dash')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1" opacity=".4"/><rect x="1" y="9" width="6" height="6" rx="1" opacity=".4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="mobile-nav-item" data-p="new" onclick="mobileNav(this,'new')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>
+    Facture
+  </button>
+  <button class="mobile-nav-item" data-p="hist" onclick="mobileNav(this,'hist')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+    Historique
+  </button>
+  <button class="mobile-nav-item" data-p="cli" onclick="mobileNav(this,'cli')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+    Clients
+  </button>
+  <button class="mobile-nav-item" data-p="set" onclick="mobileNav(this,'set')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/></svg>
+    Profil
+  </button>
+</nav>
+<script>
+function mobileNav(el, id){
+  document.querySelectorAll('.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  // also trigger desktop nav
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.dataset.p===id) goPanel(n,id); });
+}
+</script>
+</body>
+</html>
